@@ -1,20 +1,23 @@
 import numpy as np
-from bbhx.waveformbuild import BBHWaveformFD
+from few.waveform import GenerateEMRIWaveform
 from fastlisaresponse import ResponseWrapper
+from lisatools.detector import EqualArmlengthOrbits
 
 
-def mbhb_tdi_a(m1, m2, chi1, chi2, dist, inc, phi_ref, lam, beta, psi, t_ref,
-               T, dt):
-    N = int(T / dt)
-    t = np.arange(N) * dt
-    wave_gen = BBHWaveformFD(amp_phase_kwargs=dict(run_phenomd=False))
+def emri_tdi_a(M, mu, a, p0, e0, x0, dist, qS, phiS, qK, phiK,
+               Phi_phi0, Phi_theta0, Phi_r0, T, dt, model="Pn5AAKWaveform"):
+    wave_gen = GenerateEMRIWaveform(model)
     resp = ResponseWrapper(
         wave_gen, T, dt,
-        index_lambda=7, index_beta=8, t0=t_ref,
-        flip_hx=True, use_gpu=False, remove_sky_coords=True,
-        is_ecliptic_latitude=True, remove_garbage=True,
+        index_lambda=8, index_beta=7,
+        t0=10000.0,
+        flip_hx=True,
+        remove_sky_coords=False,
+        is_ecliptic_latitude=True,
+        remove_garbage=True,
+        orbits=EqualArmlengthOrbits(),
     )
-    params = np.array([m1, m2, chi1, chi2, dist, phi_ref, inc, lam, beta, psi, t_ref])
-    A, E, T_ch = resp(params)
-    t_out = np.arange(len(A)) * dt
-    return t_out, np.real(A)
+    A, E, Tch = resp(M, mu, a, p0, e0, x0, dist, qS, phiS, qK, phiK,
+                     Phi_phi0=Phi_phi0, Phi_theta0=Phi_theta0, Phi_r0=Phi_r0)
+    N = len(A)
+    return np.arange(N) * dt, np.real(A)
