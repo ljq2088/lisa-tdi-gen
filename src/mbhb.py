@@ -5,7 +5,7 @@ from lisatools.sensitivity import get_sensitivity
 
 
 def mbhb_hphc_fd(m1_msun, m2_msun, chi1z, chi2z, dist_gpc,
-                 inc, phi_ref, f_min=1e-4, f_max=0.5, df=1e-5,
+                 inc, phi_ref, f_min=1e-3, f_max=0.1, df=1e-4,
                  approx="IMRPhenomXPHM"):
     m1 = m1_msun * lal.MSUN_SI
     m2 = m2_msun * lal.MSUN_SI
@@ -27,10 +27,10 @@ def mbhb_hphc_fd(m1_msun, m2_msun, chi1z, chi2z, dist_gpc,
 
 
 def snr_lisa(m1_msun, m2_msun, chi1z, chi2z, dist_gpc,
-             inc=1.0, phi_ref=0.0, f_min=1e-4, f_max=0.5, df=1e-5):
+             inc=1.0, phi_ref=0.0, f_min=1e-3, f_max=0.1, df=1e-4):
     freqs, hp, hc = mbhb_hphc_fd(m1_msun, m2_msun, chi1z, chi2z, dist_gpc,
                                    inc, phi_ref, f_min, f_max, df)
-    h_eff = np.sqrt(0.2) * np.sqrt(np.abs(hp)**2 + np.abs(hc)**2)
-    psd = get_sensitivity(freqs, sens_fn="A1TDISens", return_type="PSD")
-    snr2 = 4.0 * np.trapz(h_eff**2 / psd, freqs)
+    h2 = np.abs(hp)**2 + np.abs(hc)**2
+    psd = get_sensitivity(freqs, sens_fn="LISASens", return_type="PSD")
+    snr2 = 4.0 * (1.0/5.0) * np.trapz(h2 / psd, freqs)
     return float(np.sqrt(snr2))
